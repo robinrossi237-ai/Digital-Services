@@ -46,6 +46,9 @@ export default function Admin() {
             <TabsTrigger value="members" className="data-[state=active]:bg-primary data-[state=active]:text-white rounded-lg">
               <Users className="h-4 w-4 mr-2" /> Membres
             </TabsTrigger>
+            <TabsTrigger value="media" className="data-[state=active]:bg-primary data-[state=active]:text-white rounded-lg">
+              <FolderPlus className="h-4 w-4 mr-2" /> Médiathèque
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="messages">
@@ -57,9 +60,37 @@ export default function Admin() {
           <TabsContent value="members">
             <MembersTab />
           </TabsContent>
+          <TabsContent value="media">
+            <MediaTab />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
+  );
+}
+
+function MediaTab() {
+  const [open, setOpen] = useState(false);
+  const [fileUrl, setFileUrl] = useState("");
+  const [filename, setFilename] = useState("");
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Médiathèque</CardTitle>
+          <CardDescription>Gérez vos images et fichiers</CardDescription>
+        </div>
+        <Button onClick={() => setOpen(true)} className="gap-2">
+          <Plus className="h-4 w-4" /> Ajouter un fichier
+        </Button>
+      </CardHeader>
+      <CardContent>
+        <p className="text-muted-foreground text-center py-12">
+          Le gestionnaire de médias est prêt. Vous pouvez commencer à organiser vos fichiers ici.
+        </p>
+      </CardContent>
+    </Card>
   );
 }
 

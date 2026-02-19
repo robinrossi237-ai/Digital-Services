@@ -4,6 +4,15 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { type Project } from "@shared/schema";
 
+const techColors: Record<string, string> = {
+  "React": "bg-blue-100 text-blue-700 border-blue-200",
+  "Node.js": "bg-green-100 text-green-700 border-green-200",
+  "TypeScript": "bg-blue-50 text-blue-600 border-blue-100",
+  "PostgreSQL": "bg-indigo-100 text-indigo-700 border-indigo-200",
+  "Next.js": "bg-slate-100 text-slate-800 border-slate-200",
+  "Tailwind": "bg-cyan-100 text-cyan-700 border-cyan-200",
+};
+
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link href={`/projects/${project.slug}`}>
@@ -30,7 +39,11 @@ export function ProjectCard({ project }: { project: Project }) {
           <CardContent className="p-6">
             <div className="flex gap-2 mb-3 flex-wrap">
               {project.technologies?.slice(0, 3).map((tech) => (
-                <Badge key={tech} variant="secondary" className="text-xs font-normal">
+                <Badge 
+                  key={tech} 
+                  variant="outline" 
+                  className={`text-xs font-medium ${techColors[tech] || "bg-secondary text-secondary-foreground"}`}
+                >
                   {tech}
                 </Badge>
               ))}

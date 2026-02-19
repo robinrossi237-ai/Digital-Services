@@ -19,11 +19,11 @@ export const users = pgTable("users", {
 export const members = pgTable("members", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  role: text("role").notNull(), // e.g., Backend Developer
+  role: text("role").notNull(), 
   bio: text("bio"),
   avatarUrl: text("avatar_url"),
-  specialties: text("specialties").array(), // e.g., ["React", "Node.js"]
-  socialLinks: jsonb("social_links"), // { github: "...", linkedin: "..." }
+  specialties: text("specialties").array(),
+  socialLinks: jsonb("social_links"),
   isVisible: boolean("is_visible").default(true),
   order: integer("order").default(0),
 });
@@ -34,13 +34,13 @@ export const projects = pgTable("projects", {
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
   description: text("description").notNull(),
-  content: text("content"), // Rich text or detailed description
+  content: text("content"),
   thumbnailUrl: text("thumbnail_url"),
   galleryUrls: text("gallery_urls").array(),
-  technologies: text("technologies").array(), // ["React", "PostgreSQL"]
+  technologies: text("technologies").array(),
   demoUrl: text("demo_url"),
   repoUrl: text("repo_url"),
-  status: text("status").default("completed"), // in_progress, completed, production
+  status: text("status").default("completed"),
   featured: boolean("featured").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -76,8 +76,18 @@ export const services = pgTable("services", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   description: text("description").notNull(),
-  icon: text("icon"), // Lucide icon name
+  icon: text("icon"),
   order: integer("order").default(0),
+});
+
+// Media Manager
+export const media = pgTable("media", {
+  id: serial("id").primaryKey(),
+  filename: text("filename").notNull(),
+  url: text("url").notNull(),
+  type: text("type").notNull(), // image, video, document
+  size: integer("size"),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 // === RELATIONS ===
@@ -96,6 +106,7 @@ export const insertProjectSchema = createInsertSchema(projects);
 export const insertArticleSchema = createInsertSchema(articles);
 export const insertMessageSchema = createInsertSchema(messages);
 export const insertServiceSchema = createInsertSchema(services);
+export const insertMediaSchema = createInsertSchema(media);
 
 // === EXPLICIT TYPES ===
 
@@ -116,3 +127,6 @@ export type InsertMessage = z.infer<typeof insertMessageSchema>;
 
 export type Service = typeof services.$inferSelect;
 export type InsertService = z.infer<typeof insertServiceSchema>;
+
+export type Media = typeof media.$inferSelect;
+export type InsertMedia = z.infer<typeof insertMediaSchema>;

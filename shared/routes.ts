@@ -213,6 +213,33 @@ export const api = {
     },
   },
   
+  // Media
+  media: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/media' as const,
+      responses: {
+        200: z.array(z.custom<typeof media.$inferSelect>()),
+      },
+    },
+    upload: {
+      method: 'POST' as const,
+      path: '/api/media/upload' as const,
+      responses: {
+        201: z.custom<typeof media.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/media/:id' as const,
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    },
+  },
+  
   // Services
   services: {
     list: {

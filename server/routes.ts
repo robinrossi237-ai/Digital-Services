@@ -208,6 +208,28 @@ export async function registerRoutes(
     res.json(message);
   });
   
+  // Media
+  app.get(api.media.list.path, requireAuth, async (_req, res) => {
+    const media = await storage.getMedia();
+    res.json(media);
+  });
+
+  app.post(api.media.upload.path, requireAuth, async (req, res) => {
+    // Simple mock upload for now or handle via multer/formidable if needed
+    // For Lite mode we can just accept a URL and filename in the body
+    try {
+      const media = await storage.createMedia(req.body);
+      res.status(201).json(media);
+    } catch (err) {
+      res.status(400).json({ message: "Upload failed" });
+    }
+  });
+
+  app.delete(api.media.delete.path, requireAuth, async (req, res) => {
+    await storage.deleteMedia(Number(req.params.id));
+    res.status(204).send();
+  });
+  
   // Services
   app.get(api.services.list.path, async (_req, res) => {
     const services = await storage.getServices();

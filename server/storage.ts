@@ -1,14 +1,5 @@
-
+import { type User, type InsertUser, type Member, type InsertMember, type Project, type InsertProject, type Article, type InsertArticle, type Message, type InsertMessage, type Service, type InsertService, type Media, type InsertMedia, users, members, projects, articles, messages, services, media } from "@shared/schema";
 import { db } from "./db";
-import { 
-  users, members, projects, articles, messages, services,
-  type InsertUser, type User,
-  type InsertMember, type Member,
-  type InsertProject, type Project,
-  type InsertArticle, type Article,
-  type InsertMessage, type Message,
-  type InsertService, type Service
-} from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
@@ -44,6 +35,11 @@ export interface IStorage {
   // Services
   getServices(): Promise<Service[]>;
   createService(service: InsertService): Promise<Service>;
+
+  // Media
+  getMedia(): Promise<Media[]>;
+  createMedia(media: InsertMedia): Promise<Media>;
+  deleteMedia(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -133,6 +129,18 @@ export class DatabaseStorage implements IStorage {
   async createService(service: InsertService): Promise<Service> {
     const [newService] = await db.insert(services).values(service).returning();
     return newService;
+  }
+
+  // Media
+  async getMedia(): Promise<Media[]> {
+    return await db.select().from(media).orderBy(desc(media.createdAt));
+  }
+  async createMedia(insertMedia: InsertMedia): Promise<Media> {
+    const [newMedia] = await db.insert(media).values(insertMedia).returning();
+    return newMedia;
+  }
+  async deleteMedia(id: number): Promise<void> {
+    await db.delete(media).where(eq(media.id, id));
   }
 }
 
