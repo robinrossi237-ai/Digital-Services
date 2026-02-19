@@ -1,4 +1,3 @@
-
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
@@ -14,7 +13,6 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
-  // Session setup
   app.use(session({
     secret: process.env.SESSION_SECRET || "dev-secret",
     resave: false,
@@ -24,11 +22,10 @@ export async function registerRoutes(
     }),
     cookie: { 
       secure: process.env.NODE_ENV === "production",
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      maxAge: 24 * 60 * 60 * 1000
     }
   }));
 
-  // Middleware to check if user is authenticated
   const requireAuth = (req: any, res: any, next: any) => {
     if (req.session.userId) {
       next();
@@ -37,8 +34,6 @@ export async function registerRoutes(
     }
   };
 
-  // === AUTH Routes ===
-  
   app.post(api.auth.login.path, async (req, res) => {
     try {
       const { username, password } = api.auth.login.input.parse(req.body);
@@ -65,20 +60,9 @@ export async function registerRoutes(
     if (!req.session.userId) {
       return res.status(401).json({ message: "Not authenticated" });
     }
-    // In a real app we'd fetch the user again, but here we can rely on session for simplicity/speed
-    // or fetch from DB if needed.
-    // For now, let's just return a mock or fetch if really needed.
-    // Since we don't have a getUserById in storage interface yet (oops), 
-    // let's assume if session exists, they are admin for now or rely on the fact that
-    // we primarily check username for login.
-    // Ideally: storage.getUser(req.session.userId)
-    // For MVP/Lite:
     res.json({ id: req.session.userId, username: "admin", role: "admin" }); 
   });
 
-  // === PUBLIC & ADMIN Routes ===
-
-  // Members
   app.get(api.members.list.path, async (_req, res) => {
     const members = await storage.getMembers();
     res.json(members);
@@ -110,7 +94,6 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
-  // Projects
   app.get(api.projects.list.path, async (_req, res) => {
     const projects = await storage.getProjects();
     res.json(projects);
@@ -148,7 +131,6 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
-  // Articles
   app.get(api.articles.list.path, async (_req, res) => {
     const articles = await storage.getArticles();
     res.json(articles);
@@ -186,7 +168,6 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
-  // Messages
   app.get(api.messages.list.path, requireAuth, async (_req, res) => {
     const messages = await storage.getMessages();
     res.json(messages);
@@ -208,15 +189,12 @@ export async function registerRoutes(
     res.json(message);
   });
   
-  // Media
   app.get(api.media.list.path, requireAuth, async (_req, res) => {
     const media = await storage.getMedia();
     res.json(media);
   });
 
   app.post(api.media.upload.path, requireAuth, async (req, res) => {
-    // Simple mock upload for now or handle via multer/formidable if needed
-    // For Lite mode we can just accept a URL and filename in the body
     try {
       const media = await storage.createMedia(req.body);
       res.status(201).json(media);
@@ -230,13 +208,11 @@ export async function registerRoutes(
     res.status(204).send();
   });
   
-  // Services
   app.get(api.services.list.path, async (_req, res) => {
     const services = await storage.getServices();
     res.json(services);
   });
 
-  // Initialize Data (Seed)
   await seedDatabase();
 
   return httpServer;
@@ -247,7 +223,7 @@ async function seedDatabase() {
   if (!admin) {
     await storage.createUser({
       username: "admin",
-      password: "admin123", // In a real app, hash this!
+      password: "admin123",
       role: "admin"
     });
   }
@@ -260,17 +236,35 @@ async function seedDatabase() {
     await storage.createService({ title: "UI/UX Design", description: "Interfaces modernes centrées sur l'expérience utilisateur.", icon: "Palette", order: 4 });
   }
 
+  const existingArticles = await storage.getArticles();
+  if (existingArticles.length === 0) {
     await storage.createArticle({
       slug: "bienvenue-digital-services",
       title: "Bienvenue chez Digital Services",
       excerpt: "Découvrez notre mission et comment nous transformons vos idées en réalités numériques.",
-      content: "Contenu de l'article...",
-      tags: ["Tech", "Innovation"],
+      content: "Contenu détaillé de l'article de bienvenue...",
+      tags: ["Tech", "Innovation", "Digital"],
       published: true,
       publishedAt: new Date(),
       readingTime: 3,
-      viewCount: 124
+      viewCount: 150
     });
+    
+    await storage.createArticle({
+      slug: "tendances-web-2026",
+      title: "Les tendances Web en 2026",
+      excerpt: "IA générative, interfaces immersives et performance : ce qu'il faut savoir.",
+      content: "L'année 2026 marque un tournant...",
+      tags: ["Web", "IA", "Design"],
+      published: true,
+      publishedAt: new Date(),
+      readingTime: 5,
+      viewCount: 342
+    });
+  }
+
+  const existingProjects = await storage.getProjects();
+  if (existingProjects.length === 0) {
     await storage.createProject({
       slug: "e-commerce-platform",
       title: "Plateforme E-Commerce",

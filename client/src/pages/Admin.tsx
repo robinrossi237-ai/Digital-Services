@@ -43,6 +43,9 @@ export default function Admin() {
             <TabsTrigger value="projects" className="data-[state=active]:bg-primary data-[state=active]:text-white rounded-lg">
               <FolderPlus className="h-4 w-4 mr-2" /> Projets
             </TabsTrigger>
+            <TabsTrigger value="articles" className="data-[state=active]:bg-primary data-[state=active]:text-white rounded-lg">
+              <Plus className="h-4 w-4 mr-2" /> Articles
+            </TabsTrigger>
             <TabsTrigger value="members" className="data-[state=active]:bg-primary data-[state=active]:text-white rounded-lg">
               <Users className="h-4 w-4 mr-2" /> Membres
             </TabsTrigger>
@@ -57,6 +60,9 @@ export default function Admin() {
           <TabsContent value="projects">
             <ProjectsTab />
           </TabsContent>
+          <TabsContent value="articles">
+            <ArticlesTab />
+          </TabsContent>
           <TabsContent value="members">
             <MembersTab />
           </TabsContent>
@@ -66,6 +72,103 @@ export default function Admin() {
         </Tabs>
       </main>
     </div>
+  );
+}
+
+function ArticlesTab() {
+  const { data: articles, isLoading } = useArticles();
+  const { mutate: createArticle } = useCreateArticle();
+  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState({ title: "", excerpt: "", slug: "", content: "", tags: "", readingTime: "5" });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    createArticle({
+      ...formData,
+      tags: formData.tags.split(",").map(t => t.trim()),
+      readingTime: parseInt(formData.readingTime),
+      published: true,
+      publishedAt: new Date()
+    }, {
+      onSuccess: () => {
+        setOpen(false);
+        setFormData({ title: "", excerpt: "", slug: "", content: "", tags: "", readingTime: "5" });
+      }
+    });
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Articles</CardTitle>
+          <CardDescription>Gérez votre blog</CardDescription>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2"><Plus className="h-4 w-4" /> Nouvel Article</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Rédiger un article</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Titre</Label>
+                  <Input value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} required />
+                </div>
+                <div className="space-y-2">
+                  <Label>Slug (URL)</Label>
+                  <Input value={formData.slug} onChange={e => setFormData({...formData, slug: e.target.value})} required />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Résumé (Extrait)</Label>
+                <Textarea value={formData.excerpt} onChange={e => setFormData({...formData, excerpt: e.target.value})} required />
+              </div>
+              <div className="space-y-2">
+                <Label>Contenu</Label>
+                <Textarea value={formData.content} onChange={e => setFormData({...formData, content: e.target.value})} className="min-h-[200px]" required />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Tags (virgules)</Label>
+                  <Input value={formData.tags} onChange={e => setFormData({...formData, tags: e.target.value})} placeholder="Web, IA, ..." />
+                </div>
+                <div className="space-y-2">
+                  <Label>Temps de lecture (min)</Label>
+                  <Input type="number" value={formData.readingTime} onChange={e => setFormData({...formData, readingTime: e.target.value})} />
+                </div>
+              </div>
+              <Button type="submit" className="w-full">Publier l'article</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? <div>Chargement...</div> : (
+          <div className="grid gap-4">
+            {articles?.map(article => (
+              <div key={article.id} className="flex items-center justify-between p-4 border rounded-lg">
+                <div className="flex items-center gap-4">
+                  <div className="h-10 w-10 rounded bg-slate-100 flex items-center justify-center">
+                    <Eye className="h-4 w-4 text-slate-400" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">{article.title}</h4>
+                    <p className="text-sm text-muted-foreground">{article.viewCount || 0} vues • {article.readingTime || 5} min</p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="ghost" size="sm">Modifier</Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
