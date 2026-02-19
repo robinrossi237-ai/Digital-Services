@@ -57,6 +57,8 @@ export const articles = pgTable("articles", {
   tags: text("tags").array(),
   published: boolean("published").default(false),
   publishedAt: timestamp("published_at"),
+  viewCount: integer("view_count").default(0),
+  readingTime: integer("reading_time"), // in minutes
   createdAt: timestamp("created_at").defaultNow(),
 });
 

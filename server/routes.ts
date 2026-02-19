@@ -260,8 +260,17 @@ async function seedDatabase() {
     await storage.createService({ title: "UI/UX Design", description: "Interfaces modernes centrées sur l'expérience utilisateur.", icon: "Palette", order: 4 });
   }
 
-  const existingProjects = await storage.getProjects();
-  if (existingProjects.length === 0) {
+    await storage.createArticle({
+      slug: "bienvenue-digital-services",
+      title: "Bienvenue chez Digital Services",
+      excerpt: "Découvrez notre mission et comment nous transformons vos idées en réalités numériques.",
+      content: "Contenu de l'article...",
+      tags: ["Tech", "Innovation"],
+      published: true,
+      publishedAt: new Date(),
+      readingTime: 3,
+      viewCount: 124
+    });
     await storage.createProject({
       slug: "e-commerce-platform",
       title: "Plateforme E-Commerce",
