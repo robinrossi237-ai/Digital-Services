@@ -6,6 +6,12 @@ import { z } from "zod";
 import session from "express-session";
 import MemoryStore from "memorystore";
 
+declare module "express-session" {
+  interface SessionData {
+    userId?: number;
+  }
+}
+
 const SessionStore = MemoryStore(session);
 
 export async function registerRoutes(
@@ -196,7 +202,8 @@ export async function registerRoutes(
 
   app.post(api.media.upload.path, requireAuth, async (req, res) => {
     try {
-      const media = await storage.createMedia(req.body);
+      const input = api.media.upload.input.parse(req.body);
+      const media = await storage.createMedia(input);
       res.status(201).json(media);
     } catch (err) {
       res.status(400).json({ message: "Upload failed" });
@@ -211,6 +218,49 @@ export async function registerRoutes(
   app.get(api.services.list.path, async (_req, res) => {
     const services = await storage.getServices();
     res.json(services);
+  });
+
+  app.post(api.services.create.path, requireAuth, async (req, res) => {
+    try {
+      const input = api.services.create.input.parse(req.body);
+      const service = await storage.createService(input);
+      res.status(201).json(service);
+    } catch (err) {
+      if (err instanceof z.ZodError) res.status(400).json(err);
+      else res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete(api.services.delete.path, requireAuth, async (req, res) => {
+    await storage.deleteService(Number(req.params.id));
+    res.status(204).send();
+  });
+
+  app.put(api.services.update.path, requireAuth, async (req, res) => {
+    try {
+      const input = api.services.update.input.parse(req.body);
+      const service = await storage.updateService(Number(req.params.id), input);
+      res.json(service);
+    } catch (err) {
+      if (err instanceof z.ZodError) res.status(400).json(err);
+      else res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get(api.settings.get.path, async (_req, res) => {
+    const siteSettings = await storage.getSettings();
+    res.json(siteSettings ?? null);
+  });
+
+  app.put(api.settings.update.path, requireAuth, async (req, res) => {
+    try {
+      const input = api.settings.update.input.parse(req.body);
+      const siteSettings = await storage.upsertSettings(input);
+      res.json(siteSettings);
+    } catch (err) {
+      if (err instanceof z.ZodError) res.status(400).json(err);
+      else res.status(500).json({ message: "Internal server error" });
+    }
   });
 
   await seedDatabase();
@@ -269,7 +319,7 @@ async function seedDatabase() {
       slug: "e-commerce-platform",
       title: "Plateforme E-Commerce",
       description: "Une solution complète de vente en ligne avec gestion de stock en temps réel.",
-      technologies: ["React", "Node.js", "PostgreSQL"],
+      technologies: ["React", "Node.js", "SQLite"],
       status: "completed",
       featured: true
     });
@@ -282,4 +332,23 @@ async function seedDatabase() {
       featured: true
     });
   }
+
+  const existingSettings = await storage.getSettings();
+  if (!existingSettings) {
+    await storage.upsertSettings({
+      organizationName: "Digital Services",
+      description: "Collectif de developpeurs full-stack pour projets web et mobile.",
+      contactEmail: "contact@digitalservices.com",
+      contactPhone: "+33 1 23 45 67 89",
+      address: "123 Avenue de l'Innovation, Paris",
+      whatsapp: "https://wa.me/33123456789",
+      telegram: "https://t.me/digitalservices",
+      linkedin: "https://linkedin.com/company/digitalservices",
+      github: "https://github.com/digitalservices",
+      seoTitle: "Digital Services - Build Better Products",
+      seoDescription: "Agence digitale specialisee web, mobile, API et UX.",
+      themeColor: "#0056b3",
+    });
+  }
 }
+

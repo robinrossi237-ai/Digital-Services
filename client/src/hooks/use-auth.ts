@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type User } from "@shared/routes";
 import { z } from "zod";
+import { api } from "@shared/routes";
+import { type User } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
-// Login Schema
 const loginSchema = z.object({
   username: z.string().min(1, "Nom d'utilisateur requis"),
   password: z.string().min(1, "Mot de passe requis"),
@@ -21,7 +21,7 @@ export function useAuth() {
       const res = await fetch(api.auth.me.path);
       if (res.status === 401) return null;
       if (!res.ok) throw new Error("Failed to fetch user");
-      return await res.json() as User;
+      return (await res.json()) as User;
     },
     retry: false,
   });
@@ -33,7 +33,7 @@ export function useAuth() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      
+
       if (!res.ok) {
         throw new Error("Identifiants incorrects");
       }
@@ -42,7 +42,7 @@ export function useAuth() {
     onSuccess: (data) => {
       queryClient.setQueryData([api.auth.me.path], data.user);
       toast({
-        title: "Connexion réussie",
+        title: "Connexion reussie",
         description: `Bienvenue, ${data.user.username}`,
       });
     },
@@ -62,8 +62,8 @@ export function useAuth() {
     onSuccess: () => {
       queryClient.setQueryData([api.auth.me.path], null);
       toast({
-        title: "Déconnexion",
-        description: "À bientôt !",
+        title: "Deconnexion",
+        description: "A bientot !",
       });
     },
   });

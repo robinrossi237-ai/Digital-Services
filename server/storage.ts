@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Member, type InsertMember, type Project, type InsertProject, type Article, type InsertArticle, type Message, type InsertMessage, type Service, type InsertService, type Media, type InsertMedia, users, members, projects, articles, messages, services, media } from "@shared/schema";
+import { type User, type InsertUser, type Member, type InsertMember, type Project, type InsertProject, type Article, type InsertArticle, type Message, type InsertMessage, type Service, type InsertService, type Media, type InsertMedia, type Setting, type InsertSetting, users, members, projects, articles, messages, services, media, settings } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
@@ -35,11 +35,17 @@ export interface IStorage {
   // Services
   getServices(): Promise<Service[]>;
   createService(service: InsertService): Promise<Service>;
+  updateService(id: number, service: Partial<InsertService>): Promise<Service>;
+  deleteService(id: number): Promise<void>;
 
   // Media
   getMedia(): Promise<Media[]>;
   createMedia(media: InsertMedia): Promise<Media>;
   deleteMedia(id: number): Promise<void>;
+
+  // Settings
+  getSettings(): Promise<Setting | undefined>;
+  upsertSettings(settingsData: Partial<InsertSetting>): Promise<Setting>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -58,11 +64,11 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(members).orderBy(members.order);
   }
   async createMember(member: InsertMember): Promise<Member> {
-    const [newMember] = await db.insert(members).values(member).returning();
+    const [newMember] = await db.insert(members).values(member as any).returning();
     return newMember;
   }
   async updateMember(id: number, member: Partial<InsertMember>): Promise<Member> {
-    const [updated] = await db.update(members).set(member).where(eq(members.id, id)).returning();
+    const [updated] = await db.update(members).set(member as any).where(eq(members.id, id)).returning();
     return updated;
   }
   async deleteMember(id: number): Promise<void> {
@@ -78,11 +84,11 @@ export class DatabaseStorage implements IStorage {
     return project;
   }
   async createProject(project: InsertProject): Promise<Project> {
-    const [newProject] = await db.insert(projects).values(project).returning();
+    const [newProject] = await db.insert(projects).values(project as any).returning();
     return newProject;
   }
   async updateProject(id: number, project: Partial<InsertProject>): Promise<Project> {
-    const [updated] = await db.update(projects).set(project).where(eq(projects.id, id)).returning();
+    const [updated] = await db.update(projects).set(project as any).where(eq(projects.id, id)).returning();
     return updated;
   }
   async deleteProject(id: number): Promise<void> {
@@ -98,11 +104,11 @@ export class DatabaseStorage implements IStorage {
     return article;
   }
   async createArticle(article: InsertArticle): Promise<Article> {
-    const [newArticle] = await db.insert(articles).values(article).returning();
+    const [newArticle] = await db.insert(articles).values(article as any).returning();
     return newArticle;
   }
   async updateArticle(id: number, article: Partial<InsertArticle>): Promise<Article> {
-    const [updated] = await db.update(articles).set(article).where(eq(articles.id, id)).returning();
+    const [updated] = await db.update(articles).set(article as any).where(eq(articles.id, id)).returning();
     return updated;
   }
   async deleteArticle(id: number): Promise<void> {
@@ -130,6 +136,13 @@ export class DatabaseStorage implements IStorage {
     const [newService] = await db.insert(services).values(service).returning();
     return newService;
   }
+  async updateService(id: number, service: Partial<InsertService>): Promise<Service> {
+    const [updated] = await db.update(services).set(service).where(eq(services.id, id)).returning();
+    return updated;
+  }
+  async deleteService(id: number): Promise<void> {
+    await db.delete(services).where(eq(services.id, id));
+  }
 
   // Media
   async getMedia(): Promise<Media[]> {
@@ -141,6 +154,28 @@ export class DatabaseStorage implements IStorage {
   }
   async deleteMedia(id: number): Promise<void> {
     await db.delete(media).where(eq(media.id, id));
+  }
+
+  // Settings
+  async getSettings(): Promise<Setting | undefined> {
+    const [siteSettings] = await db.select().from(settings).limit(1);
+    return siteSettings;
+  }
+  async upsertSettings(settingsData: Partial<InsertSetting>): Promise<Setting> {
+    const existing = await this.getSettings();
+
+    if (!existing) {
+      const [created] = await db.insert(settings).values(settingsData as InsertSetting).returning();
+      return created;
+    }
+
+    const [updated] = await db
+      .update(settings)
+      .set({ ...settingsData, updatedAt: new Date() })
+      .where(eq(settings.id, existing.id))
+      .returning();
+
+    return updated;
   }
 }
 

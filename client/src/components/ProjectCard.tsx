@@ -8,7 +8,7 @@ const techColors: Record<string, string> = {
   "React": "bg-blue-100 text-blue-700 border-blue-200",
   "Node.js": "bg-green-100 text-green-700 border-green-200",
   "TypeScript": "bg-blue-50 text-blue-600 border-blue-100",
-  "PostgreSQL": "bg-indigo-100 text-indigo-700 border-indigo-200",
+  "SQLite": "bg-indigo-100 text-indigo-700 border-indigo-200",
   "Next.js": "bg-slate-100 text-slate-800 border-slate-200",
   "Tailwind": "bg-cyan-100 text-cyan-700 border-cyan-200",
 };
@@ -17,7 +17,7 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link href={`/projects/${project.slug}`}>
       <div className="group cursor-pointer h-full">
-        <Card className="h-full overflow-hidden border-border/50 bg-card transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 hover:-translate-y-1">
+        <Card className="content-box p-0 h-full overflow-hidden group-hover:border-primary/30">
           <div className="relative aspect-video overflow-hidden bg-slate-100">
             {project.thumbnailUrl ? (
               <img
@@ -65,3 +65,4 @@ export function ProjectCard({ project }: { project: Project }) {
     </Link>
   );
 }
+

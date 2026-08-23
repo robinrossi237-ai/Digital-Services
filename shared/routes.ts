@@ -7,7 +7,9 @@ import {
   insertArticleSchema, 
   insertMessageSchema,
   insertServiceSchema,
-  users, members, projects, articles, messages, services 
+  insertMediaSchema,
+  insertSettingSchema,
+  users, members, projects, articles, messages, services, media, settings
 } from './schema';
 
 export const errorSchemas = {
@@ -225,6 +227,7 @@ export const api = {
     upload: {
       method: 'POST' as const,
       path: '/api/media/upload' as const,
+      input: insertMediaSchema,
       responses: {
         201: z.custom<typeof media.$inferSelect>(),
         400: errorSchemas.validation,
@@ -247,6 +250,52 @@ export const api = {
       path: '/api/services' as const,
       responses: {
         200: z.array(z.custom<typeof services.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/services' as const,
+      input: insertServiceSchema,
+      responses: {
+        201: z.custom<typeof services.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/services/:id' as const,
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    },
+    update: {
+      method: 'PUT' as const,
+      path: '/api/services/:id' as const,
+      input: insertServiceSchema.partial(),
+      responses: {
+        200: z.custom<typeof services.$inferSelect>(),
+        404: errorSchemas.notFound,
+      },
+    },
+  },
+
+  // Site settings
+  settings: {
+    get: {
+      method: 'GET' as const,
+      path: '/api/settings' as const,
+      responses: {
+        200: z.custom<typeof settings.$inferSelect>().nullable(),
+      },
+    },
+    update: {
+      method: 'PUT' as const,
+      path: '/api/settings' as const,
+      input: insertSettingSchema.partial(),
+      responses: {
+        200: z.custom<typeof settings.$inferSelect>(),
+        400: errorSchemas.validation,
       },
     },
   },

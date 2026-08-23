@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a **French-language developer group portfolio platform** called "DigitalServices." It features a public-facing website (vitrine) showcasing the group's projects, team members, blog articles, and services, along with a protected admin dashboard for content management. The platform is built as a full-stack TypeScript application with a React frontend and Express backend, using PostgreSQL for data persistence.
+This is a **French-language developer group portfolio platform** called "DigitalServices." It features a public-facing website (vitrine) showcasing the group's projects, team members, blog articles, and services, along with a protected admin dashboard for content management. The platform is built as a full-stack TypeScript application with a React frontend and Express backend, using SQLite for data persistence.
 
 The site serves two audiences:
 1. **Public visitors** — can browse the homepage, projects, team, blog, and contact pages
@@ -45,9 +45,9 @@ Preferred communication style: Simple, everyday language.
 - **Dev server:** `server/vite.ts` sets up Vite dev middleware with HMR
 
 ### Data Layer
-- **Database:** PostgreSQL, connected via `DATABASE_URL` environment variable
-- **ORM:** Drizzle ORM with `drizzle-orm/node-postgres`
-- **Schema:** Defined in `shared/schema.ts` using Drizzle's `pgTable` definitions
+- **Database:** SQLite (local file), configured via `DATABASE_URL` (defaults to `file:./sqlite.db`)
+- **ORM:** Drizzle ORM with `drizzle-orm/libsql`
+- **Schema:** Defined in `shared/schema.ts` using Drizzle's `sqliteTable` definitions
 - **Tables:** `users`, `members`, `projects`, `articles`, `messages`, `services`, `media`
 - **Schema validation:** `drizzle-zod` generates Zod schemas from Drizzle table definitions for input validation
 - **Migrations:** Managed via `drizzle-kit push` (schema push approach, not migration files). Config in `drizzle.config.ts`
@@ -71,8 +71,8 @@ Preferred communication style: Simple, everyday language.
 ## External Dependencies
 
 ### Database
-- **PostgreSQL** — Primary data store, required via `DATABASE_URL` environment variable
-- **Driver:** `pg` (node-postgres) connection pool
+- **SQLite** — Primary local data store (`sqlite.db` by default)
+- **Driver:** `@libsql/client` via Drizzle `libsql` adapter
 
 ### Key NPM Packages
 - **Frontend:** React, wouter, @tanstack/react-query, framer-motion, react-simple-typewriter, react-hook-form, zod, recharts, embla-carousel-react, react-day-picker, vaul, cmdk, input-otp
@@ -82,9 +82,28 @@ Preferred communication style: Simple, everyday language.
 - **Replit plugins:** @replit/vite-plugin-runtime-error-modal, @replit/vite-plugin-cartographer, @replit/vite-plugin-dev-banner
 
 ### Environment Variables
-- `DATABASE_URL` — PostgreSQL connection string (required)
+- `DATABASE_URL` — Optional DB URL (default: `file:./sqlite.db`)
 - `SESSION_SECRET` — Session encryption secret (falls back to `"dev-secret"`)
 - `NODE_ENV` — Controls production vs development behavior
 
 ### Static Assets
 - Logo image at `attached_assets/Logo-comunaute-V2_1771414329793.png`
+
+## Data Migration
+
+### Import from PostgreSQL JSON export to SQLite
+- Command: `npm run db:import -- ./path/to/export.json`
+- Append mode (no cleanup): `npm run db:import -- ./path/to/export.json --append`
+
+Accepted JSON shapes:
+1. Root object keyed by table names
+   - Example: `{ "users": [...], "members": [...], "projects": [...] }`
+2. Root object with `tables`
+   - Example: `{ "tables": { "users": [...], "members": [...] } }`
+3. Array of table descriptors
+   - Example: `[ { "table": "users", "rows": [...] }, { "table": "members", "rows": [...] } ]`
+
+Notes:
+- Table keys can include schema prefixes (e.g. `public.users`).
+- Date strings/numbers are converted to Date objects for SQLite timestamp fields.
+- PostgreSQL array string formats like `"{a,b,c}"` are converted to JSON arrays for SQLite.

@@ -1,8 +1,8 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -37,10 +37,13 @@ export default function Login() {
           </div>
           <div>
             <CardTitle className="text-2xl font-display font-bold">Connexion Admin</CardTitle>
-            <CardDescription>Accédez à votre espace de gestion</CardDescription>
+            <CardDescription>Accedez a votre espace de gestion</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
+          <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+            Identifiants admin: <span className="font-semibold">admin</span> / <span className="font-semibold">admin123</span>
+          </div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit((data) => login(data))} className="space-y-6">
               <FormField

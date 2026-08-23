@@ -1,5 +1,13 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { type Member, type Project, type Article, type Message, type Service, type Media } from "@shared/schema";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  type Article,
+  type Media,
+  type Member,
+  type Message,
+  type Project,
+  type Service,
+  type Setting,
+} from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -16,7 +24,7 @@ export const useCreateMember = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/members"] });
-      toast({ title: "Succès", description: "Le membre a été ajouté." });
+      toast({ title: "Succes", description: "Le membre a ete ajoute." });
     },
   });
 };
@@ -34,7 +42,7 @@ export const useCreateProject = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
-      toast({ title: "Succès", description: "Le projet a été créé." });
+      toast({ title: "Succes", description: "Le projet a ete cree." });
     },
   });
 };
@@ -52,7 +60,7 @@ export const useCreateArticle = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/articles"] });
-      toast({ title: "Succès", description: "L'article a été publié." });
+      toast({ title: "Succes", description: "L'article a ete publie." });
     },
   });
 };
@@ -69,13 +77,68 @@ export const useSendMessage = () => {
       return res.json();
     },
     onSuccess: () => {
-      toast({ title: "Message envoyé", description: "Nous vous répondrons dès que possible." });
+      toast({ title: "Message envoye", description: "Nous vous repondrons des que possible." });
+    },
+  });
+};
+
+export const useMarkMessageRead = () => {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("PATCH", `/api/messages/${id}/read`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/messages"] });
+      toast({ title: "Succes", description: "Le message a ete marque comme lu." });
     },
   });
 };
 
 export const useServices = () => {
   return useQuery<Service[]>({ queryKey: ["/api/services"] });
+};
+
+export const useCreateService = () => {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (service: any) => {
+      const res = await apiRequest("POST", "/api/services", service);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/services"] });
+      toast({ title: "Succes", description: "Le service a ete ajoute." });
+    },
+  });
+};
+
+export const useDeleteService = () => {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/services/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/services"] });
+      toast({ title: "Succes", description: "Le service a ete supprime." });
+    },
+  });
+};
+
+export const useUpdateService = () => {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async ({ id, service }: { id: number; service: any }) => {
+      const res = await apiRequest("PUT", `/api/services/${id}`, service);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/services"] });
+      toast({ title: "Succes", description: "Le service a ete mis a jour." });
+    },
+  });
 };
 
 export const useMedia = () => {
@@ -91,7 +154,38 @@ export const useUploadMedia = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/media"] });
-      toast({ title: "Succès", description: "Le fichier a été ajouté." });
+      toast({ title: "Succes", description: "Le fichier a ete ajoute." });
+    },
+  });
+};
+
+export const useDeleteMedia = () => {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/media/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/media"] });
+      toast({ title: "Succes", description: "Le fichier a ete supprime." });
+    },
+  });
+};
+
+export const useSettings = () => {
+  return useQuery<Setting | null>({ queryKey: ["/api/settings"] });
+};
+
+export const useUpdateSettings = () => {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (settings: any) => {
+      const res = await apiRequest("PUT", "/api/settings", settings);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
+      toast({ title: "Succes", description: "Les parametres ont ete enregistres." });
     },
   });
 };
